@@ -6,6 +6,37 @@
 
 > 本文所有性能与精度数字均为在真实开发板上实测的结果，而非模拟估算。详细原理、踩坑记录与参数说明见 `docs/` 和配套技术文章。
 
+## 预编译成品下载（免编译、开箱即用）
+
+已经把 **56 个 int16 NBG 子图 + ARM64 预编译 C 运行库 + Python 客户端 / OpenAI HTTP 服务** 打成一个包放在 **[GitHub Releases](https://github.com/myxxr/qwen3-embedding-a733-npu/releases/tag/v1.0.0-prebuilt)**：
+
+**[qwen3-embedding-0.6b-a733-npu-prebuilt.tar.gz](https://github.com/myxxr/qwen3-embedding-a733-npu/releases/download/v1.0.0-prebuilt/qwen3-embedding-0.6b-a733-npu-prebuilt.tar.gz)**（约 810MB）
+
+在香橙派 4 Pro 上解压后直接跑（无需 ACUITY、无需 x86 编译）：
+
+```bash
+sudo apt-get install -y python3-numpy python3-pip gcc
+pip3 install --user --break-system-packages tokenizers==0.22.1
+
+tar -xzf qwen3-embedding-0.6b-a733-npu-prebuilt.tar.gz
+cd qwen_npu/runtime
+
+# 拉取分词器和权重（CPU 查词嵌入表用，支持 hf-mirror 国内加速）
+mkdir -p ~/qwen_model && cd ~/qwen_model
+for f in tokenizer.json model.safetensors; do
+  curl -fSL -o "$f" "https://hf-mirror.com/Qwen/Qwen3-Embedding-0.6B/resolve/main/$f"
+done
+cd -
+
+# 1) 一键测精度与速度
+python3 benchmark.py --model-dir ~/qwen_model --nbg-dir ../halves28_nbg --ln-npz ../halves28_nbg/ln_weights.npz --seq 512 --loops 3
+
+# 2) 启动 OpenAI 兼容 HTTP 服务（http://127.0.0.1:8089/v1/embeddings）
+python3 serve_qwen_npu.py --model-dir ~/qwen_model --nbg-dir ../halves28_nbg --ln-npz ../halves28_nbg/ln_weights.npz --port 8089
+```
+
+如果换到其他系统版本 `.so` 不兼容，进入 `qwen_npu/runtime` 执行 `bash build.sh` 一秒重编。
+
 ## 实测结果（Orange Pi 4 Pro，内核 6.6.98-sun60iw2，VIPLite 2.0.3.2）
 
 测试模型为原版 `Qwen/Qwen3-Embedding-0.6B`（28 层，hidden 1024，GQA 16Q/8KV，head_dim 128），固定序列长度 `seq=512` 编译 int16 NBG，输入统一左填充。
