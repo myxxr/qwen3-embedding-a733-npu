@@ -1,0 +1,18 @@
+Third-party notices
+===================
+
+1. Model weights and tokenizer
+   This repository does NOT redistribute model weights.
+   The runtime downloads Qwen/Qwen3-Embedding-0.6B from Hugging Face / ModelScope.
+   Qwen3-Embedding-0.6B is licensed under the Apache License 2.0 by Alibaba Cloud / Qwen Team.
+
+2. Allwinner / VeriSilicon Vivante toolchain
+   Converting ONNX graphs to NBG requires Allwinner's ACUITY Toolkit (6.30.22)
+   and the Vivante IDE / SDK (`VIP9000NANODI_PLUS_PID0X1000003B`), which are
+   proprietary tools distributed by Allwinner (see the Radxa AICore / Cubie A7A
+   NPU documentation and Allwinner netstorage). They are not included here.
+
+3. VIPLite runtime on the board
+   The board-side C runtime links against the board vendor image's libVIPhal.so
+   and libNBGlinker.so (`vip_lite.h`). Kernel/driver versions tested:
+   kernel 6.6.98-sun60iw2, VIPLite userspace 2.0.3.2-AW-2024-08-30.

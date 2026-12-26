@@ -1,0 +1,26 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Large generated / downloaded artifacts (never commit)
+*.nb
+*.onnx
+*.onnx.data
+*.data
+*.tensor
+model_ext.bin
+model.safetensors
+pytorch_model.bin
+tokenizer.json
+work/
+build/
+out_nbg/
+onnx_a*/
+onnx_m*/
+cal_l*/
+jobs/
+ln_weights.npz
+official4_*.npy
+*.f32
+*.sock

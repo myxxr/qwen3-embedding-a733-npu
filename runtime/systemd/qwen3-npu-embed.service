@@ -1,0 +1,19 @@
+[Unit]
+Description=Qwen3-Embedding-0.6B on Allwinner A733 NPU (hybrid int16)
+After=network.target
+
+[Service]
+Type=simple
+User=myxxr
+WorkingDirectory=/home/myxxr/qwen_npu/runtime
+ExecStart=/usr/bin/python3 /home/myxxr/qwen_npu/runtime/serve_qwen_npu.py \
+  --model-dir /home/myxxr/qwen_npu/model \
+  --nbg-dir /home/myxxr/qwen_npu/halves28_nbg \
+  --ln-npz /home/myxxr/qwen_npu/halves28_nbg/ln_weights.npz \
+  --host 127.0.0.1 --port 8089
+Restart=on-failure
+RestartSec=3
+LimitMEMLOCK=infinity
+
+[Install]
+WantedBy=multi-user.target
